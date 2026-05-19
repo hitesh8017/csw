@@ -1,0 +1,2390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloud Security Workshop</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  /* ── Earthy, warm, light palette ── */
+  --bg:         #f4f2ee;        /* warm parchment page */
+  --surface:    #ffffff;        /* pure white cards */
+  --surface2:   #f9f8f6;        /* very faint warm tint for inputs */
+
+  --border:     #e5e2db;        /* warm stone border */
+  --border2:    #cbc7be;        /* slightly stronger border */
+
+  --ink:        #23201a;        /* warm near-black, never harsh */
+  --ink2:       #55524a;        /* body text, readable */
+  --ink3:       #9c9891;        /* muted labels */
+
+  --side-bg:    #f0ede8;        /* sidebar: same family, 1 step darker */
+  --side-bd:    #e0ddd6;        /* sidebar right border */
+  --side-active-bg: #e8e4dd;   /* active nav item */
+  --side-accent:    #4a7c59;   /* forest green accent for sidebar */
+
+  --accent:     #4a7c59;        /* forest green — earthy, legible */
+  --accent-dim: #3a6347;        /* hover darken */
+  --accent-bg:  #eef4f0;        /* very light green tint */
+  --accent-bd:  #b6d4c0;        /* green border */
+
+  --top-bg:     #2c2a25;        /* topbar: warm near-black, not blue */
+  --top-bd:     #3e3b35;
+
+  --green:      #3a7d5c;
+  --green-bg:   #edf6f1;
+  --green-bd:   #b0d9c1;
+
+  --amber:      #9a6b1a;        /* warm amber, earthy */
+  --amber-bg:   #fdf6e8;
+  --amber-bd:   #e8c97a;
+
+  --red:        #c0392b;
+  --red-bg:     #fdf0ee;
+  --red-bd:     #f0b8b1;
+
+  --chip-bg:    #f0ede8;
+  --chip-bd:    #d8d4cc;
+  --chip-tx:    #4a4640;
+  --chip-on-bg: #eef4f0;
+  --chip-on-bd: #9fccb0;
+  --chip-on-tx: #2d6647;
+
+  --sans: 'Inter', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+
+  --radius:    8px;
+  --radius-sm: 5px;
+  --shadow:    0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03);
+  --shadow-md: 0 3px 10px rgba(0,0,0,0.07);
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.55;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── LAYOUT ─────────────────────────────────────────── */
+.app {
+  display: grid;
+  grid-template-columns: 216px 1fr;
+  grid-template-rows: 52px 1fr;
+  min-height: 100vh;
+}
+
+/* ── TOPBAR ──────────────────────────────────────────── */
+.topbar {
+  grid-column: 1 / -1;
+  background: var(--top-bg);
+  border-bottom: 1px solid var(--top-bd);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+}
+
+.topbar-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #f0ede8;
+  letter-spacing: -0.2px;
+}
+
+.topbar-sub {
+  font-size: 10.5px;
+  color: rgba(240,237,232,0.42);
+  font-family: var(--mono);
+  margin-top: 1px;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.save-dot {
+  font-size: 10.5px;
+  font-family: var(--mono);
+  color: rgba(240,237,232,0.38);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 6px;
+}
+.save-dot::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: rgba(240,237,232,0.2);
+  display: inline-block;
+  transition: background 0.25s;
+}
+.save-dot.saved::before { background: #6fc98a; }
+
+/* ── SIDEBAR ──────────────────────────────────────────── */
+.sidebar {
+  background: var(--side-bg);
+  border-right: 1px solid var(--side-bd);
+  padding: 20px 0;
+  position: sticky;
+  top: 52px;
+  height: calc(100vh - 52px);
+  overflow-y: auto;
+}
+
+.sidebar-label {
+  font-size: 9.5px;
+  font-weight: 500;
+  font-family: var(--mono);
+  color: var(--ink3);
+  text-transform: uppercase;
+  letter-spacing: 1.1px;
+  padding: 0 18px;
+  margin-bottom: 8px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px;
+  cursor: pointer;
+  transition: background 0.12s;
+  border-left: 2px solid transparent;
+  user-select: none;
+}
+
+.nav-item:hover { background: rgba(0,0,0,0.04); }
+
+.nav-item.active {
+  background: var(--side-active-bg);
+  border-left-color: var(--side-accent);
+}
+
+.nav-item.done .nav-num {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
+
+.nav-num {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border2);
+  font-size: 10px;
+  font-family: var(--mono);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink3);
+  flex-shrink: 0;
+  transition: all 0.14s;
+  background: var(--surface);
+}
+
+.nav-item.active .nav-num {
+  background: var(--side-accent);
+  border-color: var(--side-accent);
+  color: white;
+}
+
+.nav-text {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--ink2);
+}
+
+.nav-item.active .nav-text {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.nav-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 10px 18px;
+}
+
+/* ── MAIN CONTENT ────────────────────────────────────── */
+.main {
+  padding: 28px 32px 52px;
+  overflow-y: auto;
+  max-width: 960px;
+}
+
+.section { display: none; }
+.section.active { display: block; animation: fadeUp 0.16s ease; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── SECTION HEADER ──────────────────────────────────── */
+.section-head {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-head h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.4px;
+  margin-bottom: 3px;
+}
+
+.section-head p {
+  font-size: 11.5px;
+  color: var(--ink3);
+  font-family: var(--mono);
+}
+
+/* ── CARDS ───────────────────────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+
+.card-head {
+  font-size: 10px;
+  font-weight: 500;
+  font-family: var(--mono);
+  color: var(--ink3);
+  text-transform: uppercase;
+  letter-spacing: 0.9px;
+  margin-bottom: 12px;
+}
+
+/* ── GRIDS ───────────────────────────────────────────── */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.gap { margin-bottom: 14px; }
+
+/* ── FORM FIELDS ─────────────────────────────────────── */
+.field { margin-bottom: 12px; }
+.field:last-child { margin-bottom: 0; }
+
+.label {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink2);
+  margin-bottom: 4px;
+}
+
+input[type=text], textarea, select {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 13px;
+  padding: 7px 10px;
+  outline: none;
+  transition: border-color 0.14s, box-shadow 0.14s;
+  resize: vertical;
+}
+
+input[type=text]:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(74,124,89,0.1);
+  background: #ffffff;
+}
+
+select { cursor: pointer; }
+select option { background: white; color: var(--ink); }
+textarea { min-height: 74px; }
+
+/* ── CHIP GROUPS ──────────────────────────────────────── */
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+
+.chip {
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--chip-bd);
+  background: var(--chip-bg);
+  font-size: 11.5px;
+  color: var(--chip-tx);
+  cursor: pointer;
+  transition: all 0.1s;
+  user-select: none;
+  font-family: var(--mono);
+  line-height: 1.65;
+}
+
+.chip:hover {
+  border-color: var(--accent);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.chip.on {
+  background: var(--chip-on-bg);
+  border-color: var(--chip-on-bd);
+  color: var(--chip-on-tx);
+  font-weight: 500;
+}
+
+/* ── MATURITY ROWS ───────────────────────────────────── */
+.mat-row {
+  display: grid;
+  grid-template-columns: 1fr 116px 70px;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+.mat-row:last-child { border-bottom: none; }
+
+.mat-label { font-size: 12.5px; color: var(--ink2); }
+
+.mat-pips { display: flex; gap: 4px; }
+
+.pip {
+  width: 19px; height: 19px;
+  border-radius: 4px;
+  border: 1px solid var(--border2);
+  background: var(--surface2);
+  cursor: pointer;
+  font-size: 9px;
+  font-family: var(--mono);
+  color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.1s;
+}
+.pip:hover { border-color: var(--accent); background: var(--accent-bg); }
+.pip.on { background: var(--accent); border-color: var(--accent); color: white; }
+.pip.on.l1 { background: #c0392b; border-color: #c0392b; }
+.pip.on.l2 { background: #d2651a; border-color: #d2651a; }
+.pip.on.l3 { background: #9a6b1a; border-color: #9a6b1a; }
+.pip.on.l4 { background: #2e6da4; border-color: #2e6da4; }
+.pip.on.l5 { background: #3a7d5c; border-color: #3a7d5c; }
+
+.mat-status {
+  font-size: 10.5px;
+  font-family: var(--mono);
+  text-align: right;
+  color: var(--ink3);
+}
+
+/* ── GAP ROWS ────────────────────────────────────────── */
+.gap-row {
+  display: grid;
+  grid-template-columns: 22px 1fr 118px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.gap-num {
+  font-size: 10.5px;
+  font-family: var(--mono);
+  color: var(--ink3);
+  text-align: center;
+}
+
+/* ── MAPPING TABLE ───────────────────────────────────── */
+.map-table { width: 100%; border-collapse: collapse; }
+.map-table th {
+  font-size: 10px;
+  font-family: var(--mono);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--ink3);
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border2);
+  background: var(--surface2);
+}
+.map-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+  vertical-align: top;
+}
+.map-table tr:last-child td { border-bottom: none; }
+.map-table tr:hover td { background: var(--surface2); }
+
+.map-cat {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink3);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.map-src { color: var(--ink2); }
+
+.map-arrow {
+  color: var(--border2);
+  text-align: center;
+  font-size: 14px;
+}
+
+.map-dest { color: var(--ink); font-weight: 500; }
+
+.map-why { font-size: 11.5px; color: var(--ink3); margin-top: 2px; }
+
+/* ── BADGES ──────────────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 10.5px;
+  font-family: var(--mono);
+  font-weight: 500;
+}
+.badge-gap  { background: var(--red-bg);   color: var(--red);   border: 1px solid var(--red-bd); }
+.badge-part { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bd); }
+.badge-ok   { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-bd); }
+
+/* ── PILLAR STRIPS ───────────────────────────────────── */
+.pillars {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.pillar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 8px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.pillar-icon { font-size: 17px; margin-bottom: 5px; }
+
+.pillar-name {
+  font-size: 9.5px;
+  font-family: var(--mono);
+  font-weight: 500;
+  color: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.pillar-sub {
+  font-size: 9px;
+  color: var(--ink3);
+  margin-top: 3px;
+  line-height: 1.35;
+}
+
+/* ── CALLOUT BOX ─────────────────────────────────────── */
+.callout {
+  border-left: 2px solid var(--accent);
+  background: var(--accent-bg);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 10px 14px;
+  font-size: 12.5px;
+  color: var(--ink2);
+  margin-bottom: 16px;
+}
+
+/* ── FOOTER NAV ──────────────────────────────────────── */
+.footer-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.step-info {
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--ink3);
+}
+
+/* ── BUTTONS ──────────────────────────────────────────── */
+.btn {
+  font-family: var(--sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 7px 16px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  border: none;
+  transition: all 0.12s;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* topbar buttons — on dark background */
+.btn-outline {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.18);
+  color: rgba(240,237,232,0.75);
+  font-size: 12px;
+  padding: 6px 13px;
+}
+.btn-outline:hover { background: rgba(255,255,255,0.14); color: #f0ede8; }
+
+.btn-blue {
+  background: var(--side-accent);
+  color: white;
+}
+.btn-blue:hover { background: var(--accent-dim); }
+
+.btn-danger {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.12);
+  color: rgba(240,237,232,0.45);
+  font-size: 12px;
+  padding: 6px 13px;
+}
+.btn-danger:hover { background: rgba(192,57,43,0.22); color: #f8c4be; border-color: rgba(192,57,43,0.35); }
+
+/* light-bg buttons — footer nav */
+.btn-ghost {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  color: var(--ink2);
+  font-size: 12.5px;
+  padding: 7px 16px;
+}
+.btn-ghost:hover { border-color: var(--ink3); color: var(--ink); background: var(--bg); }
+
+.btn-primary {
+  background: var(--top-bg);
+  color: #f0ede8;
+}
+.btn-primary:hover { background: #3d3a33; }
+
+/* ── INLINE ADD ──────────────────────────────────────── */
+.add-row {
+  display: flex;
+  gap: 7px;
+  margin-top: 9px;
+}
+.add-row input {
+  flex: 1;
+  font-size: 12px;
+  padding: 5px 9px;
+  background: var(--surface2);
+  border: 1px dashed var(--border2);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  outline: none;
+  transition: border 0.12s, box-shadow 0.12s;
+}
+.add-row input:focus {
+  border-style: solid;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(74,124,89,0.1);
+  background: #fff;
+}
+.add-row .btn {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  color: var(--ink2);
+  font-size: 11.5px;
+  padding: 5px 12px;
+  white-space: nowrap;
+  border-radius: var(--radius-sm);
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: all 0.1s;
+}
+.add-row .btn:hover { background: var(--accent-bg); color: var(--chip-on-tx); border-color: var(--accent-bd); }
+
+/* ── DIVIDER / SPACING ───────────────────────────────── */
+.divider { height: 1px; background: var(--border); margin: 14px 0; }
+.sp8  { height: 8px; }
+.sp12 { height: 12px; }
+.sp16 { height: 16px; }
+
+/* ── SCROLLBAR ───────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* ── PROBE PANEL ──────────────────────────────────────── */
+.probe-panel {
+  border: 1px solid var(--amber-bd);
+  background: var(--amber-bg);
+  border-radius: var(--radius);
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+
+.probe-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 14px;
+  cursor: pointer;
+  user-select: none;
+  gap: 10px;
+}
+
+.probe-toggle:hover { background: rgba(154,107,26,0.05); }
+
+.probe-toggle-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.probe-icon { font-size: 13px; }
+
+.probe-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--amber);
+  font-family: var(--mono);
+}
+
+.probe-count {
+  font-size: 10px;
+  font-family: var(--mono);
+  color: var(--amber);
+  background: rgba(154,107,26,0.1);
+  border-radius: 8px;
+  padding: 1px 7px;
+}
+
+.probe-chevron {
+  font-size: 10px;
+  color: var(--amber);
+  transition: transform 0.18s;
+}
+
+.probe-panel.open .probe-chevron { transform: rotate(180deg); }
+
+.probe-body {
+  display: none;
+  padding: 0 14px 12px;
+  border-top: 1px solid var(--amber-bd);
+}
+
+.probe-panel.open .probe-body { display: block; }
+
+.probe-group { margin-top: 11px; }
+
+.probe-group-title {
+  font-size: 9.5px;
+  font-family: var(--mono);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--amber);
+  margin-bottom: 6px;
+}
+
+.probe-q {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(154,107,26,0.08);
+  font-size: 12.5px;
+  color: var(--ink2);
+  line-height: 1.5;
+}
+
+.probe-q:last-child { border-bottom: none; }
+
+.probe-q::before {
+  content: '→';
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--amber);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* ── PRINT ───────────────────────────────────────────── */
+@media print { .sidebar, .topbar, .footer-nav, .probe-panel { display: none; } .main { padding: 0; } }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ── TOPBAR ─────────────────────────────────────────── -->
+<header class="topbar">
+  <div class="topbar-left">
+    <div>
+      <div class="topbar-title">Cloud Security Workshop</div>
+      <div class="topbar-sub">Tool Landscape · Maturity · Gap Analysis · AI Security</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="save-dot" id="saveDot">Auto-saved</span>
+    <button class="btn btn-danger" onclick="clearAll()">Clear</button>
+    <button class="btn btn-outline" onclick="exportReport()">↓ Export Report</button>
+
+  </div>
+</header>
+
+<!-- ── SIDEBAR ────────────────────────────────────────── -->
+<nav class="sidebar">
+  <div class="sidebar-label">Workshop Steps</div>
+  <div class="nav-item active" id="nav-0" onclick="go(0)">
+    <div class="nav-num">1</div>
+    <div class="nav-text">Customer Context</div>
+  </div>
+  <div class="nav-item" id="nav-1" onclick="go(1)">
+    <div class="nav-num">2</div>
+    <div class="nav-text">Dev Toolchain</div>
+  </div>
+  <div class="nav-item" id="nav-2" onclick="go(2)">
+    <div class="nav-num">3</div>
+    <div class="nav-text">Application Security</div>
+  </div>
+  <div class="nav-item" id="nav-3" onclick="go(3)">
+    <div class="nav-num">4</div>
+    <div class="nav-text">Cloud Security</div>
+  </div>
+  <div class="nav-item" id="nav-4" onclick="go(4)">
+    <div class="nav-num">5</div>
+    <div class="nav-text">Ops &amp; Response</div>
+  </div>
+  <div class="nav-item" id="nav-5" onclick="go(5)">
+    <div class="nav-num">6</div>
+    <div class="nav-text">AI Security</div>
+  </div>
+  <div class="nav-item" id="nav-6" onclick="go(6)">
+    <div class="nav-num">7</div>
+    <div class="nav-text">Maturity &amp; Gaps</div>
+  </div>
+</nav>
+
+<!-- ── MAIN ───────────────────────────────────────────── -->
+<main class="main">
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 0 — CUSTOMER CONTEXT
+═══════════════════════════════════════════════════════ -->
+<div class="section active" id="s0">
+  <div class="section-head">
+    <h2>Customer Context</h2>
+    <p>Organisation profile · cloud footprint · team structure · compliance</p>
+  </div>
+
+  <div class="probe-panel" id="probe-0">
+    <div class="probe-toggle" onclick="toggleProbe('probe-0')">
+      <div class="probe-toggle-left"><span class="probe-icon">💬</span><span class="probe-label">Discovery Questions</span><span class="probe-count">10 prompts</span></div>
+      <span class="probe-chevron">▼</span>
+    </div>
+    <div class="probe-body">
+      <div class="probe-group">
+        <div class="probe-group-title">Cloud Strategy</div>
+        <div class="probe-q">How did you end up on your current cloud mix — was it organic growth, M&A, or a deliberate multi-cloud strategy?</div>
+        <div class="probe-q">Do you have a cloud centre of excellence or governance body that owns standards and guardrails?</div>
+        <div class="probe-q">Are all cloud accounts under a single organisation / management group, or spread across business units?</div>
+      </div>
+      <div class="probe-group">
+        <div class="probe-group-title">Security Ownership</div>
+        <div class="probe-q">Who owns cloud security today — a central team, embedded in each BU, or does it fall to the platform team?</div>
+        <div class="probe-q">Where does security sit in the org — under CTO, CIO, or a standalone CISO function?</div>
+        <div class="probe-q">How is the security budget structured — central pool or charged back to BUs?</div>
+      </div>
+      <div class="probe-group">
+        <div class="probe-group-title">Compliance & Risk</div>
+        <div class="probe-q">Which compliance frameworks are you actively audited against, and how often?</div>
+        <div class="probe-q">Any significant incidents, breaches, or audit findings in the last 12 months?</div>
+        <div class="probe-q">Is there a board-level mandate or a specific trigger driving this security review right now?</div>
+        <div class="probe-q">What does your cyber risk appetite look like — which risk areas is leadership most concerned about?</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2 gap">
+    <div class="card">
+      <div class="card-head">Organisation</div>
+      <div class="field">
+        <label class="label">Company Name</label>
+        <input type="text" id="f-name" placeholder="e.g. Acme Corp">
+      </div>
+      <div class="field">
+        <label class="label">Industry Vertical</label>
+        <select id="f-industry">
+          <option value="">Select…</option>
+          <option>Manufacturing / Automotive</option>
+          <option>Financial Services / BFSI</option>
+          <option>Healthcare / Pharma</option>
+          <option>Retail / E-commerce</option>
+          <option>Technology / SaaS</option>
+          <option>Energy / Utilities</option>
+          <option>Government / Public Sector</option>
+          <option>Telecom / Media</option>
+          <option>Education</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="label">Headcount</label>
+        <select id="f-size">
+          <option value="">Select…</option>
+          <option>&lt; 500</option>
+          <option>500 – 2,000</option>
+          <option>2,000 – 10,000</option>
+          <option>10,000 – 50,000</option>
+          <option>&gt; 50,000</option>
+        </select>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">Cloud Footprint</div>
+      <div class="field">
+        <label class="label">Primary Cloud(s)</label>
+        <div class="chips">
+          <div class="chip" onclick="tog(this)">AWS</div>
+          <div class="chip" onclick="tog(this)">Azure</div>
+          <div class="chip" onclick="tog(this)">GCP</div>
+          <div class="chip" onclick="tog(this)">OCI</div>
+          <div class="chip" onclick="tog(this)">On-Prem</div>
+          <div class="chip" onclick="tog(this)">Hybrid</div>
+        </div>
+        <div class="add-row">
+        <input type="text" placeholder="Add cloud provider…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+        </div>
+      </div>
+      <div class="field">
+        <label class="label">No. of Accounts / Subscriptions</label>
+        <input type="text" id="f-accounts" placeholder="e.g. 12 AWS accounts, 3 Azure subs">
+      </div>
+      <div class="field">
+        <label class="label">Workload Types</label>
+        <div class="chips">
+          <div class="chip" onclick="tog(this)">EC2 / VMs</div>
+          <div class="chip" onclick="tog(this)">Containers</div>
+          <div class="chip" onclick="tog(this)">Kubernetes</div>
+          <div class="chip" onclick="tog(this)">Serverless</div>
+          <div class="chip" onclick="tog(this)">PaaS / DBaaS</div>
+          <div class="chip" onclick="tog(this)">SaaS Apps</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g3 gap">
+    <div class="card">
+      <div class="card-head">Development Team</div>
+      <div class="field">
+        <label class="label">No. of Developers</label>
+        <input type="text" id="f-devs" placeholder="e.g. ~200 devs">
+      </div>
+      <div class="field">
+        <label class="label">Development Model</label>
+        <div class="chips">
+          <div class="chip" onclick="tog(this)">Agile / Scrum</div>
+          <div class="chip" onclick="tog(this)">DevOps</div>
+          <div class="chip" onclick="tog(this)">DevSecOps</div>
+          <div class="chip" onclick="tog(this)">Waterfall</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">Security Team</div>
+      <div class="field">
+        <label class="label">Security FTEs</label>
+        <input type="text" id="f-secfte" placeholder="e.g. 5 AppSec, 3 Cloud Sec">
+      </div>
+      <div class="field">
+        <label class="label">Org Model</label>
+        <div class="chips">
+          <div class="chip" onclick="tog(this)">Central SOC</div>
+          <div class="chip" onclick="tog(this)">Embedded SecEng</div>
+          <div class="chip" onclick="tog(this)">MSSP</div>
+          <div class="chip" onclick="tog(this)">Shared Responsibility</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">Compliance &amp; Regulatory</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">ISO 27001</div>
+        <div class="chip" onclick="tog(this)">SOC 2</div>
+        <div class="chip" onclick="tog(this)">PCI-DSS</div>
+        <div class="chip" onclick="tog(this)">HIPAA</div>
+        <div class="chip" onclick="tog(this)">GDPR</div>
+        <div class="chip" onclick="tog(this)">NIST CSF</div>
+        <div class="chip" onclick="tog(this)">CIS Benchmarks</div>
+        <div class="chip" onclick="tog(this)">DPDP</div>
+        <div class="chip" onclick="tog(this)">RBI / SEBI</div>
+        <div class="chip" onclick="tog(this)">FedRAMP</div>
+        <div class="chip" onclick="tog(this)">EU AI Act</div>
+        </div>
+        <div class="add-row">
+        <input type="text" placeholder="Add framework…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card gap">
+    <div class="card-head">Opening Notes &amp; Key Pain Points</div>
+    <textarea id="f-context" placeholder="Capture strategic priorities, pain points, or context shared at the start of the session…"></textarea>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 1 — DEV TOOLCHAIN
+═══════════════════════════════════════════════════════ -->
+<div class="section" id="s1">
+  <div class="section-head">
+    <h2>Developer Toolchain</h2>
+    <p>IDEs · Source control · CI/CD pipelines · container registries</p>
+  </div>
+
+  <div class="probe-panel" id="probe-1">
+    <div class="probe-toggle" onclick="toggleProbe('probe-1')">
+      <div class="probe-toggle-left"><span class="probe-icon">💬</span><span class="probe-label">Discovery Questions</span><span class="probe-count">10 prompts</span></div>
+      <span class="probe-chevron">▼</span>
+    </div>
+    <div class="probe-body">
+      <div class="probe-group">
+        <div class="probe-group-title">IDE & Code Practices</div>
+        <div class="probe-q">Are developers using any security plugins or extensions in their IDEs today, or is security a separate gate later?</div>
+        <div class="probe-q">Do developers get real-time feedback on vulnerabilities as they code, or only after a commit?</div>
+        <div class="probe-q">How widespread is AI coding assistant usage — is it sanctioned, and does anyone review what it produces?</div>
+      </div>
+      <div class="probe-group">
+        <div class="probe-group-title">Source Control & Pipelines</div>
+        <div class="probe-q">Is your source control single-platform or fragmented across teams — and do you have consistent branch protection policies?</div>
+        <div class="probe-q">How mature are your CI/CD pipelines — do all teams use them, or are there manual deployment paths still in play?</div>
+        <div class="probe-q">Are there security quality gates in your pipelines today? If so, do they block or just warn?</div>
+        <div class="probe-q">How long does a developer typically wait for a security scan result in the pipeline? Is scan time causing friction?</div>
+      </div>
+      <div class="probe-group">
+        <div class="probe-group-title">Containers & Registries</div>
+        <div class="probe-q">Are base images standardised and centrally managed, or do teams pull from public registries freely?</div>
+        <div class="probe-q">Do you scan container images before they're pushed to registry, before deploy, or at runtime — or a combination?</div>
+        <div class="probe-q">How are Kubernetes clusters provisioned — manually, via IaC, or through a platform team abstraction?</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2 gap">
+    <div class="card">
+      <div class="card-head">IDEs in Use</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">VS Code</div>
+        <div class="chip" onclick="tog(this)">IntelliJ IDEA</div>
+        <div class="chip" onclick="tog(this)">PyCharm</div>
+        <div class="chip" onclick="tog(this)">Eclipse</div>
+        <div class="chip" onclick="tog(this)">Visual Studio</div>
+        <div class="chip" onclick="tog(this)">Vim / NeoVim</div>
+        <div class="chip" onclick="tog(this)">Cursor</div>
+        <div class="chip" onclick="tog(this)">JupyterLab</div>
+        <div class="chip" onclick="tog(this)">Xcode</div>
+      </div>
+      <div class="add-row">
+        <input type="text" placeholder="Add IDE…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">Source Code Management</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">GitHub</div>
+        <div class="chip" onclick="tog(this)">GitHub Enterprise</div>
+        <div class="chip" onclick="tog(this)">GitLab SaaS</div>
+        <div class="chip" onclick="tog(this)">GitLab Self-Managed</div>
+        <div class="chip" onclick="tog(this)">Bitbucket</div>
+        <div class="chip" onclick="tog(this)">Azure DevOps / ADO</div>
+        <div class="chip" onclick="tog(this)">AWS CodeCommit</div>
+      </div>
+      <div class="add-row">
+        <input type="text" placeholder="Add SCM tool…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+      <div class="sp8"></div>
+      <label class="label">No. of Repos (approx)</label>
+      <input type="text" id="f-repos" placeholder="e.g. ~300 repos / monorepo">
+    </div>
+  </div>
+
+  <div class="g2 gap">
+    <div class="card">
+      <div class="card-head">CI/CD Pipelines</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">GitHub Actions</div>
+        <div class="chip" onclick="tog(this)">GitLab CI</div>
+        <div class="chip" onclick="tog(this)">Jenkins</div>
+        <div class="chip" onclick="tog(this)">Azure Pipelines</div>
+        <div class="chip" onclick="tog(this)">AWS CodePipeline</div>
+        <div class="chip" onclick="tog(this)">CircleCI</div>
+        <div class="chip" onclick="tog(this)">TeamCity</div>
+        <div class="chip" onclick="tog(this)">ArgoCD</div>
+        <div class="chip" onclick="tog(this)">Tekton</div>
+        <div class="chip" onclick="tog(this)">Harness</div>
+      </div>
+      <div class="add-row">
+        <input type="text" placeholder="Add pipeline tool…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+      <div class="sp8"></div>
+      <label class="label">Security gates in pipeline?</label>
+      <div class="chips" style="margin-top:6px">
+        <div class="chip" onclick="tog(this)">Yes — block on critical</div>
+        <div class="chip" onclick="tog(this)">Yes — advisory only</div>
+        <div class="chip" onclick="tog(this)">No gates yet</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">Container &amp; Orchestration</div>
+      <label class="label">Registry</label>
+      <div class="chips" style="margin-bottom:10px">
+        <div class="chip" onclick="tog(this)">Docker Hub</div>
+        <div class="chip" onclick="tog(this)">ECR (AWS)</div>
+        <div class="chip" onclick="tog(this)">ACR (Azure)</div>
+        <div class="chip" onclick="tog(this)">GCR / GAR</div>
+        <div class="chip" onclick="tog(this)">JFrog Artifactory</div>
+        <div class="chip" onclick="tog(this)">Harbor</div>
+        <div class="chip" onclick="tog(this)">Nexus</div>
+        <div class="chip" onclick="tog(this)">GHCR</div>
+      </div>
+      <div class="add-row">
+        <input type="text" placeholder="Add registry or orchestrator…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+      <label class="label">Orchestration</label>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">EKS</div>
+        <div class="chip" onclick="tog(this)">AKS</div>
+        <div class="chip" onclick="tog(this)">GKE</div>
+        <div class="chip" onclick="tog(this)">Self-managed K8s</div>
+        <div class="chip" onclick="tog(this)">ECS / Fargate</div>
+        <div class="chip" onclick="tog(this)">OpenShift</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card gap">
+    <div class="card-head">AI Coding Assistants</div>
+    <div class="chips">
+      <div class="chip" onclick="tog(this)">GitHub Copilot</div>
+      <div class="chip" onclick="tog(this)">Amazon CodeWhisperer / Q</div>
+      <div class="chip" onclick="tog(this)">Tabnine</div>
+      <div class="chip" onclick="tog(this)">Cursor</div>
+      <div class="chip" onclick="tog(this)">ChatGPT / GPT-4</div>
+      <div class="chip" onclick="tog(this)">Claude</div>
+      <div class="chip" onclick="tog(this)">Gemini Code Assist</div>
+      <div class="chip" onclick="tog(this)">Not in use</div>
+      <div class="chip" onclick="tog(this)">Policy restricts AI tools</div>
+      </div>
+      <div class="add-row">
+        <input type="text" placeholder="Add AI assistant…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+    <div class="sp8"></div>
+    <label class="label">AI-generated code policy?</label>
+    <div class="chips" style="margin-top:6px">
+      <div class="chip" onclick="tog(this)">Formal policy exists</div>
+      <div class="chip" onclick="tog(this)">Informal guidelines only</div>
+      <div class="chip" onclick="tog(this)">No policy yet</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 2 — APPLICATION SECURITY
+═══════════════════════════════════════════════════════ -->
+<div class="section" id="s2">
+  <div class="section-head">
+    <h2>Application Security</h2>
+    <p>SAST · SCA · Secrets · IaC · DAST · Vulnerability management</p>
+  </div>
+
+  <div class="probe-panel" id="probe-2">
+    <div class="probe-toggle" onclick="toggleProbe('probe-2')">
+      <div class="probe-toggle-left"><span class="probe-icon">💬</span><span class="probe-label">Discovery Questions</span><span class="probe-count">12 prompts</span></div>
+      <span class="probe-chevron">▼</span>
+    </div>
+    <div class="probe-body">
+      <div class="probe-group">
+        <div class="probe-group-title">SAST & Code Quality</div>
+        <div class="probe-q">How much developer time is spent triaging false positives from your SAST tool today?</div>
+        <div class="probe-q">Do your SAST findings have any context around whether the vulnerable code is actually reachable or deployed to production?</div>
+        <div class="probe-q">Are scan results going back to developers in their tools (IDE / PR comments), or do devs have to log into a separate portal?</div>
+      </div>
+      <div class="probe-group">
+        <div class="probe-group-title">SCA & Open Source</div>
+        <div class="probe-q">Do you have a full picture of every open source library in use across all repos and environments?</div>
+        <div class="probe-q">When a critical CVE drops like Log4Shell, how long does it take you to know which applications and environments are affected?</div>
+        <div class="probe-q">Is SCA coverage consistent across all repos, or are there dark spots where no scanning happens?</div>
+      </div>
+      <div class="probe-group">
+        <div class="probe-group-title">Secrets & IaC</div>
+        <div class="probe-q">Have you ever found hard-coded secrets or credentials in your source code or git history?</div>
+        <div class="probe-q">If a secret was committed today, how quickly would you know, and what's the remediation process?</div>
+        <div class="probe-q">Are IaC templates reviewed for security misconfigurations before they're applied — or is the first check in the cloud post-deploy?</div>
+        <div class="probe-q">Do you have a way to detect drift — where the live cloud config no longer matches what's in your IaC?</div>
+      </div>
+      <div class="probe-group">
+        <div class="probe-group-title">Vulnerability Management</div>
+        <div class="probe-q">How do you currently prioritise which vulnerabilities to fix first — CVSS score, age, or something more contextual?</div>
+        <div class="probe-q">What's your current mean time to remediate a critical CVE in production — and is that measured?</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g3 gap">
+    <div class="card">
+      <div class="card-head">SAST — Static Analysis</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">Checkmarx One</div>
+        <div class="chip" onclick="tog(this)">Checkmarx SAST</div>
+        <div class="chip" onclick="tog(this)">Veracode</div>
+        <div class="chip" onclick="tog(this)">SonarQube</div>
+        <div class="chip" onclick="tog(this)">SonarCloud</div>
+        <div class="chip" onclick="tog(this)">Semgrep</div>
+        <div class="chip" onclick="tog(this)">Fortify (OpenText)</div>
+        <div class="chip" onclick="tog(this)">Coverity</div>
+        <div class="chip" onclick="tog(this)">CodeQL</div>
+        <div class="chip" onclick="tog(this)">Snyk Code</div>
+        <div class="chip" onclick="tog(this)">GitLab SAST</div>
+        <div class="chip" onclick="tog(this)">None</div>
+      </div>
+      <div class="add-row">
+        <input type="text" placeholder="Add SAST tool…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">SCA — Open Source / Dependencies</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">Snyk Open Source</div>
+        <div class="chip" onclick="tog(this)">OWASP Dep-Check</div>
+        <div class="chip" onclick="tog(this)">Black Duck (Synopsys)</div>
+        <div class="chip" onclick="tog(this)">Mend (WhiteSource)</div>
+        <div class="chip" onclick="tog(this)">JFrog Xray</div>
+        <div class="chip" onclick="tog(this)">Checkmarx SCA</div>
+        <div class="chip" onclick="tog(this)">Veracode SCA</div>
+        <div class="chip" onclick="tog(this)">Dependabot</div>
+        <div class="chip" onclick="tog(this)">FOSSA</div>
+        <div class="chip" onclick="tog(this)">None</div>
+      </div>
+      <div class="add-row">
+        <input type="text" placeholder="Add SCA tool…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">Secrets Detection</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">GitGuardian</div>
+        <div class="chip" onclick="tog(this)">TruffleHog</div>
+        <div class="chip" onclick="tog(this)">Gitleaks</div>
+        <div class="chip" onclick="tog(this)">detect-secrets</div>
+        <div class="chip" onclick="tog(this)">GitHub Secret Scanning</div>
+        <div class="chip" onclick="tog(this)">Snyk (Secrets)</div>
+        <div class="chip" onclick="tog(this)">None</div>
+      </div>
+      <div class="add-row">
+        <input type="text" placeholder="Add secrets tool…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="g3 gap">
+    <div class="card">
+      <div class="card-head">IaC Security</div>
+      <div class="field">
+        <label class="label">IaC Tooling</label>
+        <div class="chips">
+          <div class="chip" onclick="tog(this)">Terraform</div>
+          <div class="chip" onclick="tog(this)">CloudFormation</div>
+          <div class="chip" onclick="tog(this)">Pulumi</div>
+          <div class="chip" onclick="tog(this)">ARM / Bicep</div>
+          <div class="chip" onclick="tog(this)">CDK</div>
+          <div class="chip" onclick="tog(this)">Ansible</div>
+        </div>
+      </div>
+      <div class="field">
+        <label class="label">IaC Security Scanners</label>
+        <div class="chips">
+          <div class="chip" onclick="tog(this)">Checkov</div>
+          <div class="chip" onclick="tog(this)">Terraform Sentinel</div>
+          <div class="chip" onclick="tog(this)">Terrascan</div>
+          <div class="chip" onclick="tog(this)">tfsec</div>
+          <div class="chip" onclick="tog(this)">Snyk IaC</div>
+          <div class="chip" onclick="tog(this)">KICS</div>
+          <div class="chip" onclick="tog(this)">Trivy IaC</div>
+          <div class="chip" onclick="tog(this)">None</div>
+        </div>
+        <div class="add-row">
+          <input type="text" placeholder="Add IaC scanner…">
+          <button class="btn" onclick="addChip(this)">+ Add</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">DAST / API Security</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">OWASP ZAP</div>
+        <div class="chip" onclick="tog(this)">Burp Suite</div>
+        <div class="chip" onclick="tog(this)">Veracode DAST</div>
+        <div class="chip" onclick="tog(this)">StackHawk</div>
+        <div class="chip" onclick="tog(this)">Salt Security</div>
+        <div class="chip" onclick="tog(this)">Traceable</div>
+        <div class="chip" onclick="tog(this)">Checkmarx DAST</div>
+        <div class="chip" onclick="tog(this)">None</div>
+        </div>
+        <div class="add-row">
+        <input type="text" placeholder="Add DAST tool…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">Vulnerability Management</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">Tenable.io / Nessus</div>
+        <div class="chip" onclick="tog(this)">Qualys VMDR</div>
+        <div class="chip" onclick="tog(this)">Rapid7 InsightVM</div>
+        <div class="chip" onclick="tog(this)">CrowdStrike Spotlight</div>
+        <div class="chip" onclick="tog(this)">MS Defender VM</div>
+        <div class="chip" onclick="tog(this)">AWS Inspector</div>
+        <div class="chip" onclick="tog(this)">JFrog Xray</div>
+        <div class="chip" onclick="tog(this)">None</div>
+      </div>
+      <div class="add-row">
+        <input type="text" placeholder="Add VM tool…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card gap">
+    <div class="card-head">AppSec Notes</div>
+    <textarea id="f-appsec" placeholder="e.g. No unified SAST+SCA view, false positive fatigue, no IDE plugin for devs, IaC misconfigs reaching production…"></textarea>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 3 — CLOUD SECURITY
+═══════════════════════════════════════════════════════ -->
+<div class="section" id="s3">
+  <div class="section-head">
+    <h2>Cloud Security</h2>
+    <p>CSPM · CWPP · CNAPP · IAM / CIEM · Network · Data · Containers</p>
+  </div>
+
+  <div class="probe-panel" id="probe-3">
+    <div class="probe-toggle" onclick="toggleProbe('probe-3')">
+      <div class="probe-toggle-left"><span class="probe-icon">💬</span><span class="probe-label">Discovery Questions</span><span class="probe-count">13 prompts</span></div>
+      <span class="probe-chevron">▼</span>
+    </div>
+    <div class="probe-body">
+      <div class="probe-group">
+        <div class="probe-group-title">Posture & Visibility</div>
+        <div class="probe-q">Can you pull up a complete inventory of every resource running across all your cloud accounts right now — or are there blind spots?</div>
+        <div class="probe-q">How do you know when a new cloud account or subscription gets spun up outside of the normal process?</div>
+        <div class="probe-q">Do you have a single pane of glass across AWS, Azure, and GCP — or are you stitching together findings from separate tools?</div>
+        <div class="probe-q">When a misconfiguration is found, how does it get routed to the right team, and how do you track remediation?</div>
+      </div>
+      <div class="probe-group">
+        <div class="probe-group-title">IAM & Identity Risk</div>
+        <div class="probe-q">Do you know which IAM roles and service accounts have more permissions than they actually use?</div>
+        <div class="probe-q">How are cross-account access and third-party IAM roles reviewed — is there a periodic access review process?</div>
+        <div class="probe-q">Have you ever had an overprivileged identity or service account exploited, or flagged in a pen test?</div>
+      </div>
+      <div class="probe-group">
+        <div class="probe-group-title">Data & Sensitive Exposure</div>
+        <div class="probe-q">Do you know exactly where your sensitive data — PII, PCI, PHI — lives across your cloud storage and databases?</div>
+        <div class="probe-q">Have you ever found a publicly exposed S3 bucket, blob, or database that shouldn't have been?</div>
+        <div class="probe-q">How do you handle data residency and sovereignty requirements across regions?</div>
+      </div>
+      <div class="probe-group">
+        <div class="probe-group-title">Runtime & Workloads</div>
+        <div class="probe-q">Are your cloud VMs and containers covered by vulnerability scanning — and is it agent-based or agentless?</div>
+        <div class="probe-q">Do you have runtime threat detection on workloads, or is detection primarily network and log based?</div>
+        <div class="probe-q">How are security policies enforced in Kubernetes — admission controllers, OPA, or manual review?</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2 gap">
+    <div class="card">
+      <div class="card-head">CSPM / CNAPP Platforms</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">Wiz</div>
+        <div class="chip" onclick="tog(this)">Prisma Cloud</div>
+        <div class="chip" onclick="tog(this)">Microsoft Defender for Cloud</div>
+        <div class="chip" onclick="tog(this)">Orca Security</div>
+        <div class="chip" onclick="tog(this)">Lacework</div>
+        <div class="chip" onclick="tog(this)">Sysdig</div>
+        <div class="chip" onclick="tog(this)">Aqua Security</div>
+        <div class="chip" onclick="tog(this)">CrowdStrike Horizon</div>
+        <div class="chip" onclick="tog(this)">AWS Security Hub</div>
+        <div class="chip" onclick="tog(this)">Tenable Cloud Security</div>
+        <div class="chip" onclick="tog(this)">Trend Micro Cloud One</div>
+        <div class="chip" onclick="tog(this)">Qualys TotalCloud</div>
+        <div class="chip" onclick="tog(this)">None</div>
+      </div>
+      <div class="add-row">
+        <input type="text" placeholder="Add CSPM / CNAPP…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+      <div class="sp8"></div>
+      <label class="label">Current CSPM coverage</label>
+      <input type="text" id="f-cspm" placeholder="e.g. 60% of accounts, AWS only">
+    </div>
+    <div class="card">
+      <div class="card-head">Endpoint / Workload Protection (CWPP)</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">CrowdStrike Falcon</div>
+        <div class="chip" onclick="tog(this)">SentinelOne</div>
+        <div class="chip" onclick="tog(this)">MS Defender for Endpoint</div>
+        <div class="chip" onclick="tog(this)">Trend Micro Deep Security</div>
+        <div class="chip" onclick="tog(this)">Symantec / Broadcom</div>
+        <div class="chip" onclick="tog(this)">Carbon Black</div>
+        <div class="chip" onclick="tog(this)">AWS GuardDuty</div>
+        <div class="chip" onclick="tog(this)">None / Native only</div>
+      </div>
+      <div class="add-row">
+        <input type="text" placeholder="Add CWPP tool…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="g3 gap">
+    <div class="card">
+      <div class="card-head">Identity &amp; Access (IAM / CIEM)</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">AWS IAM / Identity Center</div>
+        <div class="chip" onclick="tog(this)">Azure Entra ID</div>
+        <div class="chip" onclick="tog(this)">Okta</div>
+        <div class="chip" onclick="tog(this)">CyberArk PAM</div>
+        <div class="chip" onclick="tog(this)">HashiCorp Vault</div>
+        <div class="chip" onclick="tog(this)">AWS Secrets Manager</div>
+        <div class="chip" onclick="tog(this)">Azure Key Vault</div>
+        <div class="chip" onclick="tog(this)">Saviynt</div>
+        <div class="chip" onclick="tog(this)">SailPoint</div>
+      </div>
+      <div class="add-row">
+        <input type="text" placeholder="Add IAM / CIEM tool…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+      <div class="sp8"></div>
+      <label class="label">CIEM / Entitlement coverage</label>
+      <div class="chips" style="margin-top:6px">
+        <div class="chip" onclick="tog(this)">Dedicated tool</div>
+        <div class="chip" onclick="tog(this)">Via CSPM</div>
+        <div class="chip" onclick="tog(this)">Not yet</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">Network Security</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">AWS WAF</div>
+        <div class="chip" onclick="tog(this)">Azure Firewall</div>
+        <div class="chip" onclick="tog(this)">Palo Alto NGFW</div>
+        <div class="chip" onclick="tog(this)">Fortinet FortiGate</div>
+        <div class="chip" onclick="tog(this)">Cloudflare</div>
+        <div class="chip" onclick="tog(this)">Akamai</div>
+        <div class="chip" onclick="tog(this)">Zscaler ZIA/ZPA</div>
+        <div class="chip" onclick="tog(this)">Twingate (ZTNA)</div>
+        <div class="chip" onclick="tog(this)">AWS Shield</div>
+        <div class="chip" onclick="tog(this)">Native VPC / NSG only</div>
+      </div>
+      <div class="add-row">
+        <input type="text" placeholder="Add network security tool…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">Data Security (DSPM)</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">AWS Macie</div>
+        <div class="chip" onclick="tog(this)">Microsoft Purview</div>
+        <div class="chip" onclick="tog(this)">Varonis</div>
+        <div class="chip" onclick="tog(this)">BigID</div>
+        <div class="chip" onclick="tog(this)">Securiti</div>
+        <div class="chip" onclick="tog(this)">Nightfall</div>
+        <div class="chip" onclick="tog(this)">None / Manual</div>
+      </div>
+      <div class="add-row">
+        <input type="text" placeholder="Add DSPM tool…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+      <div class="sp8"></div>
+      <label class="label">Sensitive data types in cloud</label>
+      <div class="chips" style="margin-top:6px">
+        <div class="chip" onclick="tog(this)">PII</div>
+        <div class="chip" onclick="tog(this)">PHI</div>
+        <div class="chip" onclick="tog(this)">PCI / Card Data</div>
+        <div class="chip" onclick="tog(this)">IP / Source Code</div>
+        <div class="chip" onclick="tog(this)">Financial Records</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card gap">
+    <div class="card-head">Container &amp; Kubernetes Security</div>
+    <div class="chips">
+      <div class="chip" onclick="tog(this)">Aqua Security</div>
+      <div class="chip" onclick="tog(this)">Sysdig Secure</div>
+      <div class="chip" onclick="tog(this)">Prisma Cloud Compute</div>
+      <div class="chip" onclick="tog(this)">Snyk Container</div>
+      <div class="chip" onclick="tog(this)">Trivy</div>
+      <div class="chip" onclick="tog(this)">Grype / Syft</div>
+      <div class="chip" onclick="tog(this)">OPA / Gatekeeper</div>
+      <div class="chip" onclick="tog(this)">Falco</div>
+      <div class="chip" onclick="tog(this)">ECR / ACR native scanning</div>
+      <div class="chip" onclick="tog(this)">None</div>
+    </div>
+    <div class="add-row">
+      <input type="text" placeholder="Add container security tool…">
+      <button class="btn" onclick="addChip(this)">+ Add</button>
+    </div>
+  </div>
+
+  <div class="card gap">
+    <div class="card-head">Cloud Security Notes</div>
+    <textarea id="f-cloud" placeholder="e.g. AWS is primary, using Security Hub but no unified CNAPP, CIEM is a gap, Defender for Cloud on Azure only…"></textarea>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 4 — OPS & RESPONSE
+═══════════════════════════════════════════════════════ -->
+<div class="section" id="s4">
+  <div class="section-head">
+    <h2>Security Operations &amp; Incident Response</h2>
+    <p>SIEM · SOAR · ticketing · threat intel · IR process</p>
+  </div>
+
+  <div class="probe-panel" id="probe-4">
+    <div class="probe-toggle" onclick="toggleProbe('probe-4')">
+      <div class="probe-toggle-left"><span class="probe-icon">💬</span><span class="probe-label">Discovery Questions</span><span class="probe-count">11 prompts</span></div>
+      <span class="probe-chevron">▼</span>
+    </div>
+    <div class="probe-body">
+      <div class="probe-group">
+        <div class="probe-group-title">Alert Volume & Triage</div>
+        <div class="probe-q">How many alerts is your SOC triaging per day — and what percentage are actionable versus noise?</div>
+        <div class="probe-q">Are cloud security alerts from CSPM, endpoint, and network tools correlated in one place, or handled in silos?</div>
+        <div class="probe-q">What's your typical alert-to-investigation time — minutes, hours, or days?</div>
+        <div class="probe-q">Is alert fatigue a real problem for your analysts? Are people tuning out alerts?</div>
+      </div>
+      <div class="probe-group">
+        <div class="probe-group-title">Incident Response</div>
+        <div class="probe-q">Do you have documented IR runbooks specifically for cloud incidents — not just on-prem scenarios?</div>
+        <div class="probe-q">When a cloud incident occurs, how do you quickly understand the blast radius — which resources, data, and identities were touched?</div>
+        <div class="probe-q">Have you run a cloud-specific tabletop exercise or red team in the last 12 months?</div>
+        <div class="probe-q">What's your current MTTR for a critical cloud security incident?</div>
+      </div>
+      <div class="probe-group">
+        <div class="probe-group-title">Automation & Tooling</div>
+        <div class="probe-q">Are any response actions automated today — e.g. auto-quarantine, auto-revoke IAM, auto-close port — or is it all manual?</div>
+        <div class="probe-q">How are vulnerabilities tracked through to fix — do they flow automatically into Jira / ServiceNow, or is it a manual hand-off?</div>
+        <div class="probe-q">Is your SIEM ingesting cloud-native logs — CloudTrail, Azure Activity, GCP Audit — alongside endpoint and network logs?</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g3 gap">
+    <div class="card">
+      <div class="card-head">SIEM / Log Management</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">Splunk</div>
+        <div class="chip" onclick="tog(this)">Microsoft Sentinel</div>
+        <div class="chip" onclick="tog(this)">IBM QRadar</div>
+        <div class="chip" onclick="tog(this)">Elastic SIEM</div>
+        <div class="chip" onclick="tog(this)">AWS Security Lake</div>
+        <div class="chip" onclick="tog(this)">Sumo Logic</div>
+        <div class="chip" onclick="tog(this)">Datadog Security</div>
+        <div class="chip" onclick="tog(this)">Chronicle (Google)</div>
+        <div class="chip" onclick="tog(this)">Exabeam</div>
+        <div class="chip" onclick="tog(this)">LogRhythm</div>
+        <div class="chip" onclick="tog(this)">None</div>
+      </div>
+      <div class="add-row">
+        <input type="text" placeholder="Add SIEM / log tool…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">SOAR / Automation</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">Splunk SOAR</div>
+        <div class="chip" onclick="tog(this)">Palo Alto XSOAR</div>
+        <div class="chip" onclick="tog(this)">Sentinel SOAR</div>
+        <div class="chip" onclick="tog(this)">ServiceNow SecOps</div>
+        <div class="chip" onclick="tog(this)">Tines</div>
+        <div class="chip" onclick="tog(this)">Torq</div>
+        <div class="chip" onclick="tog(this)">Custom scripts</div>
+        <div class="chip" onclick="tog(this)">None</div>
+      </div>
+      <div class="add-row">
+        <input type="text" placeholder="Add SOAR / automation tool…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">Ticketing &amp; Issue Tracking</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">Jira</div>
+        <div class="chip" onclick="tog(this)">ServiceNow</div>
+        <div class="chip" onclick="tog(this)">Azure DevOps Boards</div>
+        <div class="chip" onclick="tog(this)">GitHub Issues</div>
+        <div class="chip" onclick="tog(this)">Freshservice</div>
+        <div class="chip" onclick="tog(this)">Linear</div>
+      </div>
+      <div class="add-row">
+        <input type="text" placeholder="Add ticketing tool…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+      <div class="sp8"></div>
+      <label class="label">Vuln-to-ticket automation</label>
+      <div class="chips" style="margin-top:6px">
+        <div class="chip" onclick="tog(this)">Auto-create tickets</div>
+        <div class="chip" onclick="tog(this)">Manual triage → ticket</div>
+        <div class="chip" onclick="tog(this)">Email / spreadsheet</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2 gap">
+    <div class="card">
+      <div class="card-head">Threat Intelligence</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">CrowdStrike Intel</div>
+        <div class="chip" onclick="tog(this)">Recorded Future</div>
+        <div class="chip" onclick="tog(this)">Mandiant TI</div>
+        <div class="chip" onclick="tog(this)">MISP</div>
+        <div class="chip" onclick="tog(this)">AWS GuardDuty</div>
+        <div class="chip" onclick="tog(this)">Azure Defender</div>
+        <div class="chip" onclick="tog(this)">OpenCTI</div>
+        <div class="chip" onclick="tog(this)">None formal</div>
+      </div>
+      <div class="add-row">
+        <input type="text" placeholder="Add TI feed or tool…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+      <div class="sp8"></div>
+      <label class="label">SOC Operating Model</label>
+      <div class="chips" style="margin-top:6px">
+        <div class="chip" onclick="tog(this)">In-house 24×7</div>
+        <div class="chip" onclick="tog(this)">In-house 8×5</div>
+        <div class="chip" onclick="tog(this)">MSSP managed</div>
+        <div class="chip" onclick="tog(this)">Hybrid</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">Security Operations Notes</div>
+      <textarea id="f-soc" rows="6" placeholder="SOC hours, in-house vs MSSP, avg alert volume, MTTR targets, biggest detection gaps…"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 5 — AI SECURITY
+═══════════════════════════════════════════════════════ -->
+<div class="section" id="s5">
+  <div class="section-head">
+    <h2>AI Security</h2>
+    <p>AI/LLM posture · agentic AI · shadow AI · model risk · AI-generated code · supply chain · AI-era threats</p>
+  </div>
+
+  <div class="probe-panel" id="probe-5">
+    <div class="probe-toggle" onclick="toggleProbe('probe-5')">
+      <div class="probe-toggle-left"><span class="probe-icon">💬</span><span class="probe-label">Discovery Questions</span><span class="probe-count">22 prompts</span></div>
+      <span class="probe-chevron">▼</span>
+    </div>
+    <div class="probe-body">
+      <div class="probe-group">
+        <div class="probe-group-title">AI Usage & Shadow AI</div>
+        <div class="probe-q">Do you have a formal AI/LLM acceptable use policy, or is usage ad hoc today — and do you have tooling to enforce it?</div>
+        <div class="probe-q">How many AI tools — coding assistants, chatbots, SaaS-embedded AI — are your employees using that IT doesn't formally sanction?</div>
+        <div class="probe-q">Has anyone in leadership raised concerns about employees pasting sensitive data or source code into external AI tools like ChatGPT or Claude?</div>
+        <div class="probe-q">Do you have visibility into which AI agents and tools are running on employee endpoints or in your cloud — or are you flying blind?</div>
+      </div>
+      <div class="probe-group">
+        <div class="probe-group-title">Agentic AI Security</div>
+        <div class="probe-q">Are you deploying or building any AI agents — autonomous workflows that can call tools, APIs, or external services without human-in-the-loop?</div>
+        <div class="probe-q">How do you govern which resources and data your AI agents can access — is there a least-privilege model for agent identities?</div>
+        <div class="probe-q">With tools like Claude Code, GitHub Copilot Agent, or AWS Bedrock Agents in use, how are you ensuring agents can't be manipulated into exfiltrating data or escalating privileges?</div>
+        <div class="probe-q">Are agent-to-agent and agent-to-tool interactions logged and auditable — do you have an agent identity registry?</div>
+        <div class="probe-q">What's your plan for governing MCP (Model Context Protocol) servers that agents connect to — do you have any visibility or policy enforcement there?</div>
+      </div>
+      <div class="probe-group">
+        <div class="probe-group-title">AI-Generated Code Risk</div>
+        <div class="probe-q">With Mythos-class AI now capable of autonomous vulnerability discovery at scale, how are you ensuring your codebase can be scanned at the same speed and depth as an adversary might attack it?</div>
+        <div class="probe-q">Do your SAST and SCA tools scan AI-generated code — or does it pass through without the same scrutiny as human-written code?</div>
+        <div class="probe-q">Have you seen security issues from AI-generated code — hallucinated dependencies (phantom packages), insecure patterns, or logic flaws that reviewers missed?</div>
+        <div class="probe-q">Is there governance or sign-off for AI-assisted code going to production, or is it fully at developer discretion?</div>
+      </div>
+      <div class="probe-group">
+        <div class="probe-group-title">LLM / AI Application Security</div>
+        <div class="probe-q">If you're building AI-powered products or internal tools, how are you securing the LLM layer against prompt injection, jailbreaks, and tool poisoning?</div>
+        <div class="probe-q">Are you using any AI gateway or runtime firewall — like Google Model Armor or an AI proxy — to inspect and filter agent traffic inline?</div>
+        <div class="probe-q">Have you done any AI-specific red-teaming or adversarial testing on your AI-powered applications?</div>
+        <div class="probe-q">How do you manage AI model access controls — who can call which models, with what data, and how is that audited?</div>
+      </div>
+      <div class="probe-group">
+        <div class="probe-group-title">AI Posture Management (AI-SPM)</div>
+        <div class="probe-q">Do you have an inventory of every AI model, service, and workload running in your cloud — or are AI assets a blind spot in your CSPM?</div>
+        <div class="probe-q">Are your AI services and model endpoints misconfigured in ways that could leak training data or enable unauthorised access?</div>
+        <div class="probe-q">How are you detecting and managing AI-specific risks like exposed model APIs, overly permissive AI service roles, or sensitive data in vector databases?</div>
+      </div>
+      <div class="probe-group">
+        <div class="probe-group-title">AI Supply Chain & Model Security</div>
+        <div class="probe-q">Do you use open-source or third-party AI models — and how do you vet them for backdoors, poisoned weights, or supply chain tampering?</div>
+        <div class="probe-q">What data is used to fine-tune or RAG your AI systems, and is there a data classification process to prevent sensitive data entering model pipelines?</div>
+        <div class="probe-q">How are AI API keys and model credentials managed — are they treated with the same rigour as other privileged secrets?</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>Context:</strong> Claude Mythos Preview (Apr 2026) demonstrated AI autonomously finding thousands of zero-days at scale. Adversaries will gain equivalent capabilities. Simultaneously, AI agents are proliferating rapidly — governance and runtime security are now critical attack surfaces alongside traditional cloud posture.
+  </div>
+
+  <div class="g2 gap">
+    <div class="card">
+      <div class="card-head">AI Coding Assistants &amp; Agentic Dev Tools</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">GitHub Copilot / Copilot Agent</div>
+        <div class="chip" onclick="tog(this)">Claude Code (Anthropic)</div>
+        <div class="chip" onclick="tog(this)">Amazon Q Developer</div>
+        <div class="chip" onclick="tog(this)">Cursor</div>
+        <div class="chip" onclick="tog(this)">Gemini Code Assist</div>
+        <div class="chip" onclick="tog(this)">Codeium / Windsurf</div>
+        <div class="chip" onclick="tog(this)">Tabnine</div>
+        <div class="chip" onclick="tog(this)">ChatGPT / GPT-4o</div>
+        <div class="chip" onclick="tog(this)">Devin (Cognition)</div>
+        <div class="chip" onclick="tog(this)">Replit Agent</div>
+        <div class="chip" onclick="tog(this)">None / Policy blocks</div>
+      </div>
+      <div class="add-row">
+        <input type="text" placeholder="Add coding assistant…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+      <div class="sp8"></div>
+      <label class="label">AI-generated code governance</label>
+      <div class="chips" style="margin-top:6px">
+        <div class="chip" onclick="tog(this)">Formal policy + tooling enforcement</div>
+        <div class="chip" onclick="tog(this)">Policy exists, no enforcement</div>
+        <div class="chip" onclick="tog(this)">Informal guidelines only</div>
+        <div class="chip" onclick="tog(this)">No policy yet</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">Enterprise &amp; Workplace AI Tools</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">Microsoft 365 Copilot</div>
+        <div class="chip" onclick="tog(this)">Google Workspace AI (Gemini)</div>
+        <div class="chip" onclick="tog(this)">Salesforce Agentforce / Einstein</div>
+        <div class="chip" onclick="tog(this)">ServiceNow AI</div>
+        <div class="chip" onclick="tog(this)">Slack AI</div>
+        <div class="chip" onclick="tog(this)">Notion AI</div>
+        <div class="chip" onclick="tog(this)">Glean / Guru</div>
+        <div class="chip" onclick="tog(this)">Internal LLM chatbot / RAG</div>
+        <div class="chip" onclick="tog(this)">None formal</div>
+      </div>
+      <div class="add-row">
+        <input type="text" placeholder="Add enterprise AI tool…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+      <div class="sp8"></div>
+      <label class="label">Shadow AI concern level</label>
+      <div class="chips" style="margin-top:6px">
+        <div class="chip" onclick="tog(this)">High — known ungoverned usage</div>
+        <div class="chip" onclick="tog(this)">Medium — some awareness</div>
+        <div class="chip" onclick="tog(this)">Low — well controlled</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2 gap">
+    <div class="card">
+      <div class="card-head">Agentic AI Platforms &amp; Frameworks</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">AWS Bedrock Agents / AgentCore</div>
+        <div class="chip" onclick="tog(this)">Azure AI Foundry Agents / Copilot Studio</div>
+        <div class="chip" onclick="tog(this)">Google Gemini Enterprise Agent Platform</div>
+        <div class="chip" onclick="tog(this)">Salesforce Agentforce</div>
+        <div class="chip" onclick="tog(this)">LangChain / LangGraph</div>
+        <div class="chip" onclick="tog(this)">LlamaIndex</div>
+        <div class="chip" onclick="tog(this)">AutoGen / CrewAI</div>
+        <div class="chip" onclick="tog(this)">Vertex AI Agent Builder</div>
+        <div class="chip" onclick="tog(this)">Custom / in-house agent framework</div>
+        <div class="chip" onclick="tog(this)">None yet</div>
+      </div>
+      <div class="add-row">
+        <input type="text" placeholder="Add agentic platform…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+      <div class="sp8"></div>
+      <label class="label">MCP (Model Context Protocol) usage</label>
+      <div class="chips" style="margin-top:6px">
+        <div class="chip" onclick="tog(this)">Actively using MCP servers</div>
+        <div class="chip" onclick="tog(this)">Evaluating MCP</div>
+        <div class="chip" onclick="tog(this)">Not yet / unaware</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">Agentic Security Controls</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">Microsoft Agent 365</div>
+        <div class="chip" onclick="tog(this)">Google Agent Gateway + Agent Identity</div>
+        <div class="chip" onclick="tog(this)">AWS Security Agent (pen testing)</div>
+        <div class="chip" onclick="tog(this)">Zenity (Foundry / Copilot Studio agents)</div>
+        <div class="chip" onclick="tog(this)">Palo Alto Prisma AIRS (Agent Security)</div>
+        <div class="chip" onclick="tog(this)">Portkey AI Gateway (Palo Alto)</div>
+        <div class="chip" onclick="tog(this)">Wiz AI Security (agent visibility)</div>
+        <div class="chip" onclick="tog(this)">CrowdStrike AI security agents</div>
+        <div class="chip" onclick="tog(this)">None in place</div>
+      </div>
+      <div class="add-row">
+        <input type="text" placeholder="Add agentic security tool…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="g3 gap">
+    <div class="card">
+      <div class="card-head">AI Security Posture Mgmt (AI-SPM)</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">Wiz AI Security (AI-SPM)</div>
+        <div class="chip" onclick="tog(this)">Palo Alto Prisma AIRS</div>
+        <div class="chip" onclick="tog(this)">Microsoft Defender AI-SPM</div>
+        <div class="chip" onclick="tog(this)">Google Security Command Center AI</div>
+        <div class="chip" onclick="tog(this)">CrowdStrike AI Security</div>
+        <div class="chip" onclick="tog(this)">HiddenLayer (ML model security)</div>
+        <div class="chip" onclick="tog(this)">Lakera Guard</div>
+        <div class="chip" onclick="tog(this)">Robust Intelligence → Cisco AI Defense</div>
+        <div class="chip" onclick="tog(this)">ArmorCode AIEM</div>
+        <div class="chip" onclick="tog(this)">None yet</div>
+      </div>
+      <div class="add-row">
+        <input type="text" placeholder="Add AI-SPM tool…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">LLM Runtime Protection &amp; AI Firewalls</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">Google Model Armor</div>
+        <div class="chip" onclick="tog(this)">OpenAI Moderation API</div>
+        <div class="chip" onclick="tog(this)">Microsoft Azure AI Content Safety</div>
+        <div class="chip" onclick="tog(this)">Anthropic Claude Constitutional AI</div>
+        <div class="chip" onclick="tog(this)">Lakera Guard (prompt injection)</div>
+        <div class="chip" onclick="tog(this)">Cloudflare AI Gateway / Security for Apps</div>
+        <div class="chip" onclick="tog(this)">Apigee AI Gateway</div>
+        <div class="chip" onclick="tog(this)">Portkey AI Gateway</div>
+        <div class="chip" onclick="tog(this)">Custom guardrails / NeMo Guardrails</div>
+        <div class="chip" onclick="tog(this)">None</div>
+      </div>
+      <div class="add-row">
+        <input type="text" placeholder="Add LLM protection…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+      <div class="sp8"></div>
+      <label class="label">LLM attack surface tested?</label>
+      <div class="chips" style="margin-top:6px">
+        <div class="chip" onclick="tog(this)">AI red-teaming done</div>
+        <div class="chip" onclick="tog(this)">OWASP LLM Top 10 reviewed</div>
+        <div class="chip" onclick="tog(this)">No testing yet</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">AI Data &amp; Model Governance</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">AI Bill of Materials (AI-BOM)</div>
+        <div class="chip" onclick="tog(this)">Model inventory registry</div>
+        <div class="chip" onclick="tog(this)">Data classification for AI pipelines</div>
+        <div class="chip" onclick="tog(this)">Fine-tuning / RAG data controls</div>
+        <div class="chip" onclick="tog(this)">Model provenance / signing</div>
+        <div class="chip" onclick="tog(this)">Vector DB access controls</div>
+        <div class="chip" onclick="tog(this)">AI API key + secrets management</div>
+        <div class="chip" onclick="tog(this)">Training data lineage</div>
+        <div class="chip" onclick="tog(this)">EU AI Act compliance programme</div>
+        <div class="chip" onclick="tog(this)">None in place</div>
+      </div>
+      <div class="add-row">
+        <input type="text" placeholder="Add governance control…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2 gap">
+    <div class="card">
+      <div class="card-head">AI Infrastructure Platforms</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">Azure OpenAI Service</div>
+        <div class="chip" onclick="tog(this)">AWS Bedrock</div>
+        <div class="chip" onclick="tog(this)">Google Vertex AI / Gemini API</div>
+        <div class="chip" onclick="tog(this)">OpenAI API (direct)</div>
+        <div class="chip" onclick="tog(this)">Anthropic API (direct)</div>
+        <div class="chip" onclick="tog(this)">Hugging Face (Inference Endpoints)</div>
+        <div class="chip" onclick="tog(this)">Self-hosted open-source (Llama, Mistral)</div>
+        <div class="chip" onclick="tog(this)">Ollama / local model inference</div>
+        <div class="chip" onclick="tog(this)">Vector DB (Pinecone, Weaviate, pgvector)</div>
+      </div>
+      <div class="add-row">
+        <input type="text" placeholder="Add AI platform…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+      <div class="sp8"></div>
+      <label class="label">AI workload maturity</label>
+      <div class="chips" style="margin-top:6px">
+        <div class="chip" onclick="tog(this)">Production AI services / customer-facing</div>
+        <div class="chip" onclick="tog(this)">Internal productivity / copilots</div>
+        <div class="chip" onclick="tog(this)">Evaluation / PoC stage</div>
+        <div class="chip" onclick="tog(this)">None yet</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">AI-Era Threat Landscape</div>
+      <div class="chips">
+        <div class="chip" onclick="tog(this)">AI-accelerated phishing / social engineering</div>
+        <div class="chip" onclick="tog(this)">Deepfake / synthetic media attacks</div>
+        <div class="chip" onclick="tog(this)">Mythos-class AI-powered vulnerability discovery</div>
+        <div class="chip" onclick="tog(this)">AI-automated lateral movement</div>
+        <div class="chip" onclick="tog(this)">Hallucinated dependency / package confusion</div>
+        <div class="chip" onclick="tog(this)">Prompt injection via malicious content</div>
+        <div class="chip" onclick="tog(this)">Agent hijacking / tool poisoning</div>
+        <div class="chip" onclick="tog(this)">Data exfiltration via AI tool misuse</div>
+        <div class="chip" onclick="tog(this)">Model inversion / training data extraction</div>
+        <div class="chip" onclick="tog(this)">Supply chain: poisoned model weights</div>
+      </div>
+      <div class="add-row">
+        <input type="text" placeholder="Add threat vector…">
+        <button class="btn" onclick="addChip(this)">+ Add</button>
+      </div>
+      <div class="sp8"></div>
+      <label class="label">Awareness of Project Glasswing / Mythos implications</label>
+      <div class="chips" style="margin-top:6px">
+        <div class="chip" onclick="tog(this)">Board / CISO briefed</div>
+        <div class="chip" onclick="tog(this)">Security team aware</div>
+        <div class="chip" onclick="tog(this)">Not yet on radar</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card gap">
+    <div class="card-head">AI Security Notes</div>
+    <textarea id="f-aisec" rows="6" placeholder="e.g. Claude Code deployed without agent governance, no AI-SPM tooling in place, employees using ChatGPT with no DLP, building RAG chatbot on Azure OpenAI — prompt injection not tested, Mythos briefing shared with CISO team, evaluating Google Model Armor and Wiz AI Security…"></textarea>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 6 — MATURITY & GAPS
+═══════════════════════════════════════════════════════ -->
+<div class="section" id="s6">
+  <div class="section-head">
+    <h2>Maturity Assessment &amp; Gaps</h2>
+    <p>Domain scoring · top pain points · priority ranking</p>
+  </div>
+
+  <div class="probe-panel" id="probe-6-mat">
+    <div class="probe-toggle" onclick="toggleProbe('probe-6-mat')">
+      <div class="probe-toggle-left"><span class="probe-icon">💬</span><span class="probe-label">Discovery Questions</span><span class="probe-count">9 prompts</span></div>
+      <span class="probe-chevron">▼</span>
+    </div>
+    <div class="probe-body">
+      <div class="probe-group">
+        <div class="probe-group-title">Strategic Direction</div>
+        <div class="probe-q">If you could fix just one security gap in the next 90 days, what would it be and why?</div>
+        <div class="probe-q">What does a successful security programme look like for you 12 months from now — how would you measure it?</div>
+        <div class="probe-q">Are there any security initiatives already funded and in-flight that we should be aware of?</div>
+      </div>
+      <div class="probe-group">
+        <div class="probe-group-title">Tooling Sprawl & Consolidation</div>
+        <div class="probe-q">How many separate security consoles does your team log into on a typical day — and is that a pain point?</div>
+        <div class="probe-q">Are there tools you're paying for that overlap significantly in capability, or tools you've bought that aren't fully deployed?</div>
+        <div class="probe-q">Is platform consolidation — reducing vendor count — a strategic priority, or is best-of-breed the preferred approach?</div>
+      </div>
+      <div class="probe-group">
+        <div class="probe-group-title">Team Capacity & Skills</div>
+        <div class="probe-q">What's your biggest people constraint — headcount, skills gap, or keeping up with the pace of cloud change?</div>
+        <div class="probe-q">Are developers receptive to security feedback today, or is there friction between dev and security teams?</div>
+        <div class="probe-q">Do you have dedicated cloud security engineers, or is cloud security an additional responsibility for generalist staff?</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout">
+    Rate each domain <strong>1–5</strong>: &nbsp;1 = Ad-hoc / None &nbsp;·&nbsp; 2 = Initial &nbsp;·&nbsp; 3 = Defined &nbsp;·&nbsp; 4 = Managed &nbsp;·&nbsp; 5 = Optimised
+  </div>
+
+  <div class="g2 gap">
+    <div class="card">
+      <div class="card-head">Application Security</div>
+      <div class="mat-row"><div class="mat-label">SAST in CI/CD</div><div class="mat-pips" id="mp-sast"><div class="pip" onclick="pip(this,1)">1</div><div class="pip" onclick="pip(this,2)">2</div><div class="pip" onclick="pip(this,3)">3</div><div class="pip" onclick="pip(this,4)">4</div><div class="pip" onclick="pip(this,5)">5</div></div><div class="mat-status">—</div></div>
+      <div class="mat-row"><div class="mat-label">SCA / OSS Tracking</div><div class="mat-pips"><div class="pip" onclick="pip(this,1)">1</div><div class="pip" onclick="pip(this,2)">2</div><div class="pip" onclick="pip(this,3)">3</div><div class="pip" onclick="pip(this,4)">4</div><div class="pip" onclick="pip(this,5)">5</div></div><div class="mat-status">—</div></div>
+      <div class="mat-row"><div class="mat-label">Secrets Detection</div><div class="mat-pips"><div class="pip" onclick="pip(this,1)">1</div><div class="pip" onclick="pip(this,2)">2</div><div class="pip" onclick="pip(this,3)">3</div><div class="pip" onclick="pip(this,4)">4</div><div class="pip" onclick="pip(this,5)">5</div></div><div class="mat-status">—</div></div>
+      <div class="mat-row"><div class="mat-label">IaC Security</div><div class="mat-pips"><div class="pip" onclick="pip(this,1)">1</div><div class="pip" onclick="pip(this,2)">2</div><div class="pip" onclick="pip(this,3)">3</div><div class="pip" onclick="pip(this,4)">4</div><div class="pip" onclick="pip(this,5)">5</div></div><div class="mat-status">—</div></div>
+      <div class="mat-row"><div class="mat-label">Dev Security Training</div><div class="mat-pips"><div class="pip" onclick="pip(this,1)">1</div><div class="pip" onclick="pip(this,2)">2</div><div class="pip" onclick="pip(this,3)">3</div><div class="pip" onclick="pip(this,4)">4</div><div class="pip" onclick="pip(this,5)">5</div></div><div class="mat-status">—</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">Cloud Security</div>
+      <div class="mat-row"><div class="mat-label">Asset Visibility</div><div class="mat-pips"><div class="pip" onclick="pip(this,1)">1</div><div class="pip" onclick="pip(this,2)">2</div><div class="pip" onclick="pip(this,3)">3</div><div class="pip" onclick="pip(this,4)">4</div><div class="pip" onclick="pip(this,5)">5</div></div><div class="mat-status">—</div></div>
+      <div class="mat-row"><div class="mat-label">Misconfig Detection</div><div class="mat-pips"><div class="pip" onclick="pip(this,1)">1</div><div class="pip" onclick="pip(this,2)">2</div><div class="pip" onclick="pip(this,3)">3</div><div class="pip" onclick="pip(this,4)">4</div><div class="pip" onclick="pip(this,5)">5</div></div><div class="mat-status">—</div></div>
+      <div class="mat-row"><div class="mat-label">IAM / Least Privilege</div><div class="mat-pips"><div class="pip" onclick="pip(this,1)">1</div><div class="pip" onclick="pip(this,2)">2</div><div class="pip" onclick="pip(this,3)">3</div><div class="pip" onclick="pip(this,4)">4</div><div class="pip" onclick="pip(this,5)">5</div></div><div class="mat-status">—</div></div>
+      <div class="mat-row"><div class="mat-label">Container Security</div><div class="mat-pips"><div class="pip" onclick="pip(this,1)">1</div><div class="pip" onclick="pip(this,2)">2</div><div class="pip" onclick="pip(this,3)">3</div><div class="pip" onclick="pip(this,4)">4</div><div class="pip" onclick="pip(this,5)">5</div></div><div class="mat-status">—</div></div>
+      <div class="mat-row"><div class="mat-label">Runtime Threat Detection</div><div class="mat-pips"><div class="pip" onclick="pip(this,1)">1</div><div class="pip" onclick="pip(this,2)">2</div><div class="pip" onclick="pip(this,3)">3</div><div class="pip" onclick="pip(this,4)">4</div><div class="pip" onclick="pip(this,5)">5</div></div><div class="mat-status">—</div></div>
+    </div>
+  </div>
+
+  <div class="g2 gap">
+    <div class="card">
+      <div class="card-head">Security Operations</div>
+      <div class="mat-row"><div class="mat-label">IR Runbooks</div><div class="mat-pips"><div class="pip" onclick="pip(this,1)">1</div><div class="pip" onclick="pip(this,2)">2</div><div class="pip" onclick="pip(this,3)">3</div><div class="pip" onclick="pip(this,4)">4</div><div class="pip" onclick="pip(this,5)">5</div></div><div class="mat-status">—</div></div>
+      <div class="mat-row"><div class="mat-label">MTTR Tracking</div><div class="mat-pips"><div class="pip" onclick="pip(this,1)">1</div><div class="pip" onclick="pip(this,2)">2</div><div class="pip" onclick="pip(this,3)">3</div><div class="pip" onclick="pip(this,4)">4</div><div class="pip" onclick="pip(this,5)">5</div></div><div class="mat-status">—</div></div>
+      <div class="mat-row"><div class="mat-label">Cloud-specific IR</div><div class="mat-pips"><div class="pip" onclick="pip(this,1)">1</div><div class="pip" onclick="pip(this,2)">2</div><div class="pip" onclick="pip(this,3)">3</div><div class="pip" onclick="pip(this,4)">4</div><div class="pip" onclick="pip(this,5)">5</div></div><div class="mat-status">—</div></div>
+      <div class="mat-row"><div class="mat-label">Threat Simulation</div><div class="mat-pips"><div class="pip" onclick="pip(this,1)">1</div><div class="pip" onclick="pip(this,2)">2</div><div class="pip" onclick="pip(this,3)">3</div><div class="pip" onclick="pip(this,4)">4</div><div class="pip" onclick="pip(this,5)">5</div></div><div class="mat-status">—</div></div>
+      <div class="mat-row"><div class="mat-label">Vuln-to-Ticket SLA</div><div class="mat-pips"><div class="pip" onclick="pip(this,1)">1</div><div class="pip" onclick="pip(this,2)">2</div><div class="pip" onclick="pip(this,3)">3</div><div class="pip" onclick="pip(this,4)">4</div><div class="pip" onclick="pip(this,5)">5</div></div><div class="mat-status">—</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">Top Gaps &amp; Priorities</div>
+      <div id="gapList">
+        <div class="gap-row"><div class="gap-num">#1</div><input type="text" placeholder="e.g. No unified code-to-cloud visibility"><select><option value="">Priority</option><option>Critical</option><option>High</option><option>Medium</option></select></div>
+        <div class="gap-row"><div class="gap-num">#2</div><input type="text" placeholder="e.g. IaC misconfigs reaching production"><select><option value="">Priority</option><option>Critical</option><option>High</option><option>Medium</option></select></div>
+        <div class="gap-row"><div class="gap-num">#3</div><input type="text" placeholder="e.g. No secrets detection in repos"><select><option value="">Priority</option><option>Critical</option><option>High</option><option>Medium</option></select></div>
+        <div class="gap-row"><div class="gap-num">#4</div><input type="text" placeholder="e.g. Alert fatigue — no risk prioritisation"><select><option value="">Priority</option><option>Critical</option><option>High</option><option>Medium</option></select></div>
+        <div class="gap-row"><div class="gap-num">#5</div><input type="text" placeholder="e.g. Unknown sensitive data exposure in S3"><select><option value="">Priority</option><option>Critical</option><option>High</option><option>Medium</option></select></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card gap">
+    <div class="card-head">AI Security Maturity</div>
+    <div class="mat-row"><div class="mat-label">AI Usage Governance / Policy</div><div class="mat-pips"><div class="pip" onclick="pip(this,1)">1</div><div class="pip" onclick="pip(this,2)">2</div><div class="pip" onclick="pip(this,3)">3</div><div class="pip" onclick="pip(this,4)">4</div><div class="pip" onclick="pip(this,5)">5</div></div><div class="mat-status">—</div></div>
+    <div class="mat-row"><div class="mat-label">Shadow AI Detection &amp; DLP</div><div class="mat-pips"><div class="pip" onclick="pip(this,1)">1</div><div class="pip" onclick="pip(this,2)">2</div><div class="pip" onclick="pip(this,3)">3</div><div class="pip" onclick="pip(this,4)">4</div><div class="pip" onclick="pip(this,5)">5</div></div><div class="mat-status">—</div></div>
+    <div class="mat-row"><div class="mat-label">AI-Generated Code Review</div><div class="mat-pips"><div class="pip" onclick="pip(this,1)">1</div><div class="pip" onclick="pip(this,2)">2</div><div class="pip" onclick="pip(this,3)">3</div><div class="pip" onclick="pip(this,4)">4</div><div class="pip" onclick="pip(this,5)">5</div></div><div class="mat-status">—</div></div>
+    <div class="mat-row"><div class="mat-label">Agentic AI Governance &amp; Identity</div><div class="mat-pips"><div class="pip" onclick="pip(this,1)">1</div><div class="pip" onclick="pip(this,2)">2</div><div class="pip" onclick="pip(this,3)">3</div><div class="pip" onclick="pip(this,4)">4</div><div class="pip" onclick="pip(this,5)">5</div></div><div class="mat-status">—</div></div>
+    <div class="mat-row"><div class="mat-label">LLM App Security (Prompt Injection)</div><div class="mat-pips"><div class="pip" onclick="pip(this,1)">1</div><div class="pip" onclick="pip(this,2)">2</div><div class="pip" onclick="pip(this,3)">3</div><div class="pip" onclick="pip(this,4)">4</div><div class="pip" onclick="pip(this,5)">5</div></div><div class="mat-status">—</div></div>
+    <div class="mat-row"><div class="mat-label">AI Model Inventory &amp; Supply Chain</div><div class="mat-pips"><div class="pip" onclick="pip(this,1)">1</div><div class="pip" onclick="pip(this,2)">2</div><div class="pip" onclick="pip(this,3)">3</div><div class="pip" onclick="pip(this,4)">4</div><div class="pip" onclick="pip(this,5)">5</div></div><div class="mat-status">—</div></div>
+    <div class="mat-row"><div class="mat-label">AI Data Leakage Prevention</div><div class="mat-pips"><div class="pip" onclick="pip(this,1)">1</div><div class="pip" onclick="pip(this,2)">2</div><div class="pip" onclick="pip(this,3)">3</div><div class="pip" onclick="pip(this,4)">4</div><div class="pip" onclick="pip(this,5)">5</div></div><div class="mat-status">—</div></div>
+  </div>
+  <div class="card gap">
+    <div class="card-head">Outcome &amp; Next Steps</div>
+    <textarea id="f-outcome" rows="4" placeholder="POC scope, executive sponsor, accounts / repos in scope, agreed timeline…"></textarea>
+  </div>
+</div>
+
+<!-- ── FOOTER NAV ─────────────────────────────────────── -->
+<div class="footer-nav">
+  <button class="btn btn-ghost" onclick="prev()" id="btnPrev">← Back</button>
+  <span class="step-info" id="stepInfo">Step 1 of 7</span>
+  <button class="btn btn-primary" onclick="next()" id="btnNext">Next →</button>
+</div>
+
+</main>
+</div>
+
+<script>
+'use strict';
+
+// ── Probe panel toggle ────────────────────────────────
+function toggleProbe(id) {
+  const panel = document.getElementById(id);
+  panel.classList.toggle('open');
+}
+
+// ── State ─────────────────────────────────────────────
+let cur = 0;
+const TOTAL = 7;
+const STORE_KEY = 'csw_state_v1';
+
+// ── Navigation ────────────────────────────────────────
+function go(n) {
+  document.getElementById('s' + cur).classList.remove('active');
+  document.getElementById('nav-' + cur).classList.remove('active');
+  if (n > cur) document.getElementById('nav-' + cur).classList.add('done');
+  cur = n;
+  document.getElementById('s' + cur).classList.add('active');
+  const ni = document.getElementById('nav-' + cur);
+  ni.classList.add('active');
+  ni.classList.remove('done');
+  document.getElementById('btnPrev').disabled = cur === 0;
+  document.getElementById('btnPrev').style.opacity = cur === 0 ? '0.35' : '1';
+  document.getElementById('btnNext').textContent = cur === TOTAL - 1 ? '✓ Done' : 'Next →';
+  document.getElementById('stepInfo').textContent = 'Step ' + (cur + 1) + ' of ' + TOTAL;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  save();
+}
+function next() { if (cur < TOTAL - 1) go(cur + 1); }
+function prev() { if (cur > 0) go(cur - 1); }
+
+// ── Chips ─────────────────────────────────────────────
+function tog(el) { el.classList.toggle('on'); save(); }
+
+function addChip(btn) {
+  const row = btn.closest('.add-row');
+  const inp = row.querySelector('input');
+  const val = inp.value.trim();
+  if (!val) return;
+  // Walk backwards through siblings to find the nearest .chips container
+  let chips = null;
+  let el = row.previousElementSibling;
+  while (el) {
+    if (el.classList.contains('chips')) { chips = el; break; }
+    // also check if chips is nested inside a .field wrapper
+    const nested = el.querySelector('.chips');
+    if (nested) { chips = nested; break; }
+    el = el.previousElementSibling;
+  }
+  // Fallback: look inside the same parent card for the last .chips
+  if (!chips) {
+    const card = row.closest('.card, .field');
+    if (card) {
+      const all = card.querySelectorAll('.chips');
+      if (all.length) chips = all[all.length - 1];
+    }
+  }
+  if (!chips) return;
+  const c = document.createElement('div');
+  c.className = 'chip on';
+  c.setAttribute('data-custom', '1');
+  c.textContent = val;
+  c.onclick = function(){ tog(this); };
+  chips.appendChild(c);
+  inp.value = '';
+  save();
+}
+
+// ── Maturity pips ─────────────────────────────────────
+const ML = ['','Ad-hoc','Initial','Defined','Managed','Optimised'];
+const MC = { 1:'#dc2626', 2:'#ea580c', 3:'#d97706', 4:'#2563eb', 5:'#16a34a' };
+const LC = ['','l1','l2','l3','l4','l5'];
+
+function pip(dot, val) {
+  const row = dot.closest('.mat-row');
+  row.querySelectorAll('.pip').forEach((p, i) => {
+    p.classList.remove('on','l1','l2','l3','l4','l5');
+    if (i < val) { p.classList.add('on', LC[val]); }
+  });
+  const st = row.querySelector('.mat-status');
+  if (st) { st.textContent = ML[val]; st.style.color = MC[val]; }
+  save();
+}
+
+// ── Persistence ───────────────────────────────────────
+function save() {
+  const s = {};
+  // Inputs
+  document.querySelectorAll('input[id], textarea[id], select[id]').forEach(el => { s[el.id] = el.value; });
+  // Chip state (all built-in)
+  s._chips = [];
+  document.querySelectorAll('.chip:not([data-custom])').forEach((c, i) => { if (c.classList.contains('on')) s._chips.push(i); });
+  // Custom chips
+  s._custom = [];
+  document.querySelectorAll('.chip[data-custom]').forEach(c => {
+    const pg = c.closest('.card')?.querySelector('.card-head')?.textContent?.trim() || '';
+    s._custom.push({ text: c.textContent, on: c.classList.contains('on'), group: pg });
+  });
+  // Maturity
+  s._mat = {};
+  document.querySelectorAll('.mat-row').forEach(row => {
+    const lbl = row.querySelector('.mat-label')?.textContent?.trim();
+    const val = row.querySelectorAll('.pip.on').length;
+    if (lbl) s._mat[lbl] = val;
+  });
+  // Gaps
+  s._gaps = [];
+  document.querySelectorAll('#gapList .gap-row').forEach(row => {
+    s._gaps.push({ t: row.querySelector('input')?.value || '', p: row.querySelector('select')?.value || '' });
+  });
+  s._cur = cur;
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch(e){}
+  const dot = document.getElementById('saveDot');
+  if (dot) { dot.textContent = 'Auto-saved'; dot.classList.add('saved'); }
+}
+
+function load() {
+  let s;
+  try { s = JSON.parse(localStorage.getItem(STORE_KEY)); } catch(e){}
+  if (!s) return;
+  document.querySelectorAll('input[id], textarea[id], select[id]').forEach(el => { if (s[el.id] !== undefined) el.value = s[el.id]; });
+  const allChips = document.querySelectorAll('.chip:not([data-custom])');
+  (s._chips || []).forEach(i => { if (allChips[i]) allChips[i].classList.add('on'); });
+  if (s._mat) {
+    document.querySelectorAll('.mat-row').forEach(row => {
+      const lbl = row.querySelector('.mat-label')?.textContent?.trim();
+      const val = s._mat[lbl];
+      if (!val) return;
+      row.querySelectorAll('.pip').forEach((p, i) => {
+        p.classList.remove('on','l1','l2','l3','l4','l5');
+        if (i < val) p.classList.add('on', LC[val]);
+      });
+      const st = row.querySelector('.mat-status');
+      if (st) { st.textContent = ML[val]; st.style.color = MC[val]; }
+    });
+  }
+  if (s._gaps) {
+    document.querySelectorAll('#gapList .gap-row').forEach((row, i) => {
+      const g = s._gaps[i];
+      if (!g) return;
+      const inp = row.querySelector('input'); if (inp) inp.value = g.t;
+      const sel = row.querySelector('select'); if (sel) sel.value = g.p;
+    });
+  }
+  if (s._cur !== undefined) go(Math.min(s._cur, TOTAL - 1));
+  const dot = document.getElementById('saveDot');
+  if (dot) { dot.textContent = 'Auto-saved'; dot.classList.add('saved'); }
+}
+
+function clearAll() {
+  if (!confirm('Clear all saved data and start fresh?')) return;
+  try { localStorage.removeItem(STORE_KEY); } catch(e){}
+  location.reload();
+}
+
+// ── Collect all data ──────────────────────────────────
+function collect() {
+  const customer = document.getElementById('f-name')?.value || 'Customer';
+  const date = new Date().toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+
+  // Chips by card
+  const byCard = {};
+  document.querySelectorAll('.card').forEach(card => {
+    const head = card.querySelector('.card-head')?.textContent?.trim();
+    if (!head) return;
+    const sel = Array.from(card.querySelectorAll('.chip.on')).map(c => c.textContent.trim());
+    if (sel.length) byCard[head] = sel;
+  });
+
+  // Maturity
+  const mat = {};
+  document.querySelectorAll('.mat-row').forEach(row => {
+    const lbl = row.querySelector('.mat-label')?.textContent?.trim();
+    const val = row.querySelectorAll('.pip.on').length;
+    const st  = row.querySelector('.mat-status')?.textContent?.trim();
+    if (lbl && val) mat[lbl] = { v: val, l: st || '' };
+  });
+
+  // Gaps
+  const gaps = [];
+  document.querySelectorAll('#gapList .gap-row').forEach((row, i) => {
+    const t = row.querySelector('input')?.value?.trim();
+    const p = row.querySelector('select')?.value;
+    if (t) gaps.push({ n: i+1, t, p: p || '—' });
+  });
+
+  const notes = {
+    context: document.getElementById('f-context')?.value || '',
+    appsec:  document.getElementById('f-appsec')?.value  || '',
+    cloud:   document.getElementById('f-cloud')?.value   || '',
+    soc:     document.getElementById('f-soc')?.value     || '',
+    aisec:   document.getElementById('f-aisec')?.value   || '',
+    outcome: document.getElementById('f-outcome')?.value || '',
+  };
+
+  const profile = {
+    name:     document.getElementById('f-name')?.value     || '—',
+    industry: document.getElementById('f-industry')?.value || '—',
+    size:     document.getElementById('f-size')?.value     || '—',
+    accounts: document.getElementById('f-accounts')?.value || '—',
+    devs:     document.getElementById('f-devs')?.value     || '—',
+    secfte:   document.getElementById('f-secfte')?.value   || '—',
+    repos:    document.getElementById('f-repos')?.value    || '—',
+    cspm:     document.getElementById('f-cspm')?.value     || '—',
+  };
+
+  return { customer, date, profile, byCard, mat, gaps, notes };
+}
+
+// ── Export HTML Report ────────────────────────────────
+function exportReport() {
+  const d = collect();
+
+  const matHL = { 1:'#dc2626', 2:'#ea580c', 3:'#d97706', 4:'#2563eb', 5:'#16a34a' };
+  const priColor = { 'Critical':'#dc2626', 'High':'#ea580c', 'Medium':'#d97706' };
+
+  function chipList(arr) {
+    return arr.map(t => `<span style="display:inline-block;background:#f0f4ff;border:1px solid #c7d7fd;color:#1e40af;font-family:monospace;font-size:11px;padding:2px 8px;border-radius:4px;margin:2px">${t}</span>`).join(' ');
+  }
+
+  function toolRows(obj) {
+    return Object.entries(obj).map(([cat, tools]) =>
+      `<tr><td style="font-family:monospace;font-size:11px;color:#6b7280;padding:9px 12px;border-bottom:1px solid #f0f0f0;width:180px;vertical-align:top;padding-top:12px">${cat}</td>
+       <td style="padding:8px 12px;border-bottom:1px solid #f0f0f0">${chipList(tools)}</td></tr>`
+    ).join('');
+  }
+
+  function matRows(obj) {
+    return Object.entries(obj).map(([domain, v]) => {
+      const color = matHL[v.v] || '#94a3b8';
+      const bars = Array.from({length:5},(_,i) =>
+        `<span style="display:inline-block;width:18px;height:18px;border-radius:3px;background:${i<v.v?color:'#f3f4f6'};margin-right:3px;vertical-align:middle"></span>`
+      ).join('');
+      return `<tr>
+        <td style="padding:8px 12px;border-bottom:1px solid #f0f0f0;font-size:13px;color:#374151">${domain}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid #f0f0f0">${bars}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid #f0f0f0;font-family:monospace;font-size:11px;font-weight:600;color:${color}">${v.l} (${v.v}/5)</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function gapRows(arr) {
+    return arr.map(g => {
+      const c = priColor[g.p] || '#6b7280';
+      return `<tr>
+        <td style="padding:8px 12px;border-bottom:1px solid #f0f0f0;font-family:monospace;font-size:11px;color:#9ca3af">#${g.n}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid #f0f0f0;font-size:13px;color:#1f2937">${g.t}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid #f0f0f0;font-family:monospace;font-size:11px;font-weight:600;color:${c}">${g.p}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function profileRow(label, val) {
+    return `<div style="background:#fafaf9;border:1px solid #e5e7eb;border-radius:6px;padding:10px 14px">
+      <div style="font-size:10px;font-family:monospace;color:#9ca3af;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:3px">${label}</div>
+      <div style="font-size:13px;color:#1f2937">${val}</div>
+    </div>`;
+  }
+
+  function noteBlock(text) {
+    if (!text) return '<p style="color:#9ca3af;font-size:13px">—</p>';
+    return `<div style="background:#fafaf9;border-left:3px solid #d1d5db;border-radius:0 6px 6px 0;padding:12px 16px;font-size:13px;color:#4b5563;white-space:pre-wrap;line-height:1.6">${text}</div>`;
+  }
+
+  function section(num, title, body) {
+    return `<div style="margin-bottom:32px">
+      <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid #f3f4f6">
+        <span style="font-family:monospace;font-size:11px;color:#9ca3af;font-weight:500">0${num}</span>
+        <h2 style="font-size:15px;font-weight:600;color:#111827;letter-spacing:-0.3px">${title}</h2>
+      </div>
+      ${body}
+    </div>`;
+  }
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Workshop Report — ${d.customer}</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#fff; color:#1f2937; font-family:'DM Sans',sans-serif; max-width:860px; margin:0 auto; padding:48px 40px; font-size:14px; line-height:1.5; }
+  table { width:100%; border-collapse:collapse; }
+  @media print { body { padding:24px 20px; } }
+</style>
+</head>
+<body>
+
+<div style="border-bottom:2px solid #111;padding-bottom:20px;margin-bottom:32px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end">
+    <div>
+      <h1 style="font-size:22px;font-weight:600;letter-spacing:-0.5px;color:#111">${d.customer}</h1>
+      <p style="font-size:13px;color:#6b7280;margin-top:3px;font-family:monospace">Cloud Security Workshop</p>
+    </div>
+    <div style="text-align:right;font-family:monospace;font-size:11px;color:#9ca3af">
+      <div>${d.date}</div>
+      <div style="margin-top:2px">${d.profile.industry}</div>
+    </div>
+  </div>
+</div>
+
+${section(1, 'Customer Profile', `
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+    ${profileRow('Company', d.profile.name)}
+    ${profileRow('Industry', d.profile.industry)}
+    ${profileRow('Headcount', d.profile.size)}
+    ${profileRow('Cloud Accounts', d.profile.accounts)}
+    ${profileRow('Dev Team Size', d.profile.devs)}
+    ${profileRow('Security FTEs', d.profile.secfte)}
+    ${profileRow('Repositories', d.profile.repos)}
+    ${profileRow('CSPM Coverage', d.profile.cspm)}
+  </div>
+  ${d.notes.context ? '<div style="margin-top:12px">' + noteBlock(d.notes.context) + '</div>' : ''}
+`)}
+
+${section(2, 'Tool Landscape', `
+  ${Object.keys(d.byCard).length
+    ? `<table>${toolRows(d.byCard)}</table>`
+    : '<p style="color:#9ca3af;font-size:13px">No tools selected.</p>'}
+`)}
+
+${section(3, 'Security Maturity Scores', `
+  ${Object.keys(d.mat).length
+    ? `<table><tr style="font-family:monospace;font-size:10px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.8px"><td style="padding:6px 12px;border-bottom:2px solid #f3f4f6">Domain</td><td style="padding:6px 12px;border-bottom:2px solid #f3f4f6">Score</td><td style="padding:6px 12px;border-bottom:2px solid #f3f4f6">Level</td></tr>${matRows(d.mat)}</table>`
+    : '<p style="color:#9ca3af;font-size:13px">No maturity scores recorded.</p>'}
+`)}
+
+${section(4, 'Top Gaps & Priorities', `
+  ${d.gaps.length
+    ? `<table><tr style="font-family:monospace;font-size:10px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.8px"><td style="padding:6px 12px;border-bottom:2px solid #f3f4f6;width:30px">#</td><td style="padding:6px 12px;border-bottom:2px solid #f3f4f6">Gap / Pain Point</td><td style="padding:6px 12px;border-bottom:2px solid #f3f4f6;width:80px">Priority</td></tr>${gapRows(d.gaps)}</table>`
+    : '<p style="color:#9ca3af;font-size:13px">No gaps recorded.</p>'}
+`)}
+
+${section(5, 'AppSec Notes', noteBlock(d.notes.appsec))}
+${section(6, 'Cloud Security Notes', noteBlock(d.notes.cloud))}
+${section(7, 'Security Operations Notes', noteBlock(d.notes.soc))}
+${section(8, 'AI Security Notes', noteBlock(d.notes.aisec))}
+
+${section(9, 'Outcome & Next Steps', `
+  ${d.notes.outcome ? noteBlock(d.notes.outcome) : '<p style="color:#9ca3af;font-size:13px">—</p>'}
+`)}
+
+<div style="margin-top:48px;padding-top:16px;border-top:1px solid #e5e7eb;font-family:monospace;font-size:10px;color:#9ca3af;display:flex;justify-content:space-between">
+  <span>Cloud Security Workshop</span>
+  <span>${d.date}</span>
+</div>
+
+</body>
+</html>`;
+
+  const slug = d.customer.replace(/\s+/g,'-').toLowerCase().replace(/[^a-z0-9-]/g,'');
+  const blob = new Blob([html], { type: 'text/html' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = `workshop-${slug || 'report'}-${new Date().toISOString().slice(0,10)}.html`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+
+// ── Auto-save on input ────────────────────────────────
+document.addEventListener('input', save);
+document.addEventListener('change', save);
+
+// ── Init ──────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  load();
+  document.getElementById('btnPrev').style.opacity = '0.35';
+});
+</script>
+</body>
+</html>
